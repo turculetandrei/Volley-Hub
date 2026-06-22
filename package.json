@@ -1,0 +1,7 @@
+{
+  "name": "volley-hub",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/backend run start:dev"
+  }
+}

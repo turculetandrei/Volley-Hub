@@ -1,0 +1,1611 @@
+# VOLLEY HUB — Cursor Full Build Prompt
+# Salvează acest fișier ca `.cursorrules` în root-ul proiectului
+
+---
+
+# 🏐 VOLLEY HUB — Complete Application Build
+
+## CONTEXT & MISIUNE
+
+Construiește **Volley Hub** — o platformă web comunitară pentru organizarea jocurilor de volei în Oradea.
+Aplicația conectează organizatori cu jucători, facilitând meciuri transparente cu echipe echilibrate AI.
+
+**Citește tot acest document înainte să scrii orice cod.**
+**Respectă ordinea de implementare din secțiunea „BUILD ORDER".**
+
+---
+
+## TECH STACK (obligatoriu, fără excepții)
+
+| Layer | Tehnologie | Versiune |
+|---|---|---|
+| Frontend | React 18 + Vite 5 | latest |
+| Styling | CSS Modules + CSS Variables | — |
+| State global | Zustand 4 | latest |
+| Server state | TanStack Query v5 | latest |
+| Router | React Router v6 | latest |
+| Backend | Node.js + NestJS 10 | latest |
+| ORM | TypeORM 0.3 | latest |
+| Database | PostgreSQL 15 | Docker |
+| Real-time | Socket.io 4 | latest |
+| Auth | JWT + Passport.js | latest |
+| AI balancing | Anthropic SDK (`@anthropic-ai/sdk`) | latest |
+| Maps | Google Maps JS API | v3 |
+| Push notif | Firebase Cloud Messaging | latest |
+| File upload | Cloudinary SDK | latest |
+| Email | SendGrid `@sendgrid/mail` | latest |
+| Cache/Queue | Redis (BullMQ) | Docker |
+| Validation | class-validator + class-transformer | latest |
+| HTTP client | Axios | latest |
+
+---
+
+## DESIGN SYSTEM — RESPECTĂ 100%
+
+### Paleta de culori (CSS Variables în `globals.css`)
+
+```css
+:root {
+  --c-black:     #000000;
+  --c-gray-950:  #0a0a0a;
+  --c-gray-900:  #111111;
+  --c-gray-800:  #1a1a1a;
+  --c-gray-700:  #2a2a2a;
+  --c-gray-600:  #3a3a3a;
+  --c-gray-500:  #555555;
+  --c-gray-400:  #777777;
+  --c-gray-300:  #aaaaaa;
+  --c-gray-200:  #cccccc;
+  --c-gray-100:  #e8e8e8;
+  --c-white:     #ffffff;
+
+  /* Semantic */
+  --c-bg:        var(--c-black);
+  --c-surface:   var(--c-gray-900);
+  --c-surface-2: var(--c-gray-800);
+  --c-border:    var(--c-gray-700);
+  --c-border-2:  var(--c-gray-600);
+  --c-text:      var(--c-white);
+  --c-text-muted: var(--c-gray-400);
+  --c-accent:    var(--c-white);
+
+  /* Status colors */
+  --c-open:      #ffffff;
+  --c-full:      #555555;
+  --c-confirmed: #aaaaaa;
+  --c-cancelled: #3a3a3a;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Typography */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* Type scale */
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-lg:   20px;
+  --text-xl:   28px;
+  --text-2xl:  40px;
+  --text-3xl:  64px;
+
+  /* Borders */
+  --radius:    2px;
+  --radius-lg: 4px;
+
+  /* Transitions */
+  --transition: 150ms ease;
+}
+```
+
+### Reguli UI stricte
+
+- **Background**: mereu `var(--c-black)` sau `var(--c-gray-900)`
+- **Cards**: `background: var(--c-gray-900)`, `border: 1px solid var(--c-gray-700)`, `border-radius: var(--radius)`
+- **Button primary**: `background: var(--c-white)`, `color: var(--c-black)`, `border-radius: var(--radius)`, font Bebas Neue, uppercase
+- **Button secondary**: `background: transparent`, `border: 1px solid var(--c-white)`, `color: var(--c-white)`
+- **Hover pe orice buton**: inversare completă (alb→negru, negru→alb), `transition: var(--transition)`
+- **Input**: `background: var(--c-gray-800)`, `border: 1px solid var(--c-gray-600)`, `color: var(--c-white)`, `border-radius: var(--radius)`, focus: `border-color: var(--c-white)`
+- **ZERO gradiente, ZERO box-shadow, ZERO blur**
+- **Border-radius maxim**: 4px (niciodată mai mare, niciodată pill/rounded-full)
+- **Font headings**: Bebas Neue MEREU pentru titluri, numere mari, statusuri
+- **Font body**: DM Sans pentru orice text explicativ, labels, paragrafe
+- **Spacing**: multipli de 8px strict
+- **Fonturi Google Fonts**: importate în `index.html` — Bebas Neue + DM Sans 400/500 + JetBrains Mono
+
+### Componente UI de bază (construiește PRIMUL acestea în `src/components/ui/`)
+
+```
+Button.jsx        — variante: primary | secondary | ghost | danger, sizes: sm | md | lg
+Input.jsx         — cu label, error state, helper text
+Select.jsx        — dropdown custom stilizat
+Modal.jsx         — overlay negru 80% opacitate, card centrat
+Badge.jsx         — status badge: open | almost_full | confirmed | finished | cancelled
+Avatar.jsx        — cerc cu inițiale sau imagine, border: 1px solid var(--c-gray-600)
+Card.jsx          — wrapper cu border + bg surface
+SkillBar.jsx     — bară progres albă pe fundal dark, label + valoare
+ReliabilityBar.jsx — bară procentaj cu număr mare Bebas Neue
+Spinner.jsx       — loading indicator simplu
+EmptyState.jsx    — ilustrație text + CTA când lista e goală
+```
+
+---
+
+## STRUCTURA PROIECTULUI
+
+```
+volley-hub/
+├── .cursorrules                     ← acest fișier
+├── .env.example
+├── docker-compose.yml
+├── README.md
+│
+├── apps/
+│   ├── frontend/
+│   │   ├── index.html               ← importuri Google Fonts aici
+│   │   ├── vite.config.js
+│   │   ├── public/
+│   │   │   ├── logo.png             ← utilizatorul va furniza
+│   │   │   ├── manifest.json        ← PWA
+│   │   │   └── sw.js                ← Service Worker
+│   │   └── src/
+│   │       ├── main.jsx
+│   │       ├── App.jsx              ← Router + QueryClient + providers
+│   │       ├── styles/
+│   │       │   └── globals.css      ← CSS variables + reset + font imports
+│   │       ├── components/
+│   │       │   ├── ui/              ← componente de bază (vezi lista de mai sus)
+│   │       │   ├── layout/
+│   │       │   │   ├── Header.jsx   ← logo + nav + avatar user
+│   │       │   │   ├── BottomNav.jsx← navigare mobilă (5 tab-uri)
+│   │       │   │   └── PageWrapper.jsx
+│   │       │   ├── game/
+│   │       │   │   ├── GameCard.jsx         ← preview card pe lista
+│   │       │   │   ├── GameStatusBadge.jsx
+│   │       │   │   ├── PlayerSlot.jsx       ← un loc dintr-un meci
+│   │       │   │   ├── TeamDisplay.jsx      ← echipa A vs echipa B cu power scores
+│   │       │   │   └── WaitlistRow.jsx
+│   │       │   ├── player/
+│   │       │   │   ├── PlayerCard.jsx       ← card mic cu avatar + nivel
+│   │       │   │   └── SkillRadar.jsx       ← 5 skill-uri afișate grafic
+│   │       │   ├── chat/
+│   │       │   │   ├── ChatWindow.jsx
+│   │       │   │   └── MessageBubble.jsx
+│   │       │   └── map/
+│   │       │       ├── GameMap.jsx          ← Google Maps wrapper
+│   │       │       └── GamePin.jsx          ← marker custom
+│   │       ├── pages/
+│   │       │   ├── HomePage.jsx
+│   │       │   ├── GamesListPage.jsx
+│   │       │   ├── GamesMapPage.jsx
+│   │       │   ├── GameDetailPage.jsx
+│   │       │   ├── CreateGamePage.jsx
+│   │       │   ├── MyGamesPage.jsx
+│   │       │   ├── PlayerProfilePage.jsx
+│   │       │   ├── VenuesPage.jsx
+│   │       │   ├── NotificationsPage.jsx
+│   │       │   ├── SettingsPage.jsx
+│   │       │   └── admin/
+│   │       │       └── AdminPanelPage.jsx
+│   │       ├── hooks/
+│   │       │   ├── useAuth.js
+│   │       │   ├── useSocket.js
+│   │       │   ├── useGames.js
+│   │       │   └── useNotifications.js
+│   │       ├── store/
+│   │       │   ├── authStore.js     ← Zustand: user, token, isAuthenticated
+│   │       │   ├── uiStore.js       ← Zustand: modals, toasts, loading states
+│   │       │   └── notifStore.js    ← Zustand: notificări necitite
+│   │       ├── services/
+│   │       │   ├── api.js           ← Axios instance + interceptori JWT
+│   │       │   ├── socket.js        ← Socket.io client singleton
+│   │       │   └── fcm.js           ← Firebase push notif init
+│   │       ├── utils/
+│   │       │   ├── formatDate.js
+│   │       │   ├── generateCode.js  ← cod acces meci privat
+│   │       │   └── calcReliability.js
+│   │       └── constants/
+│   │           ├── gameStatuses.js
+│   │           ├── skillNames.js    ← ['Serviciu','Preluare','Ridicare','Atac','Blocaj']
+│   │           └── badgeTypes.js
+│   │
+│   └── backend/
+│       ├── nest-cli.json
+│       └── src/
+│           ├── main.ts              ← bootstrap, CORS, global pipes, Swagger
+│           ├── app.module.ts
+│           ├── config/
+│           │   ├── app.config.ts
+│           │   ├── database.config.ts
+│           │   └── jwt.config.ts
+│           ├── database/
+│           │   ├── entities/        ← toate entitățile TypeORM
+│           │   └── migrations/
+│           ├── shared/
+│           │   ├── guards/
+│           │   │   ├── jwt.guard.ts
+│           │   │   └── roles.guard.ts
+│           │   ├── decorators/
+│           │   │   ├── roles.decorator.ts
+│           │   │   └── current-user.decorator.ts
+│           │   ├── interceptors/
+│           │   │   └── response.interceptor.ts  ← { success, data, error }
+│           │   └── pipes/
+│           │       └── validation.pipe.ts
+│           └── modules/
+│               ├── auth/
+│               ├── users/
+│               ├── skill-matrix/
+│               ├── games/
+│               ├── slots/
+│               ├── venues/
+│               ├── registrations/
+│               ├── team-balance/    ← AI cu Claude
+│               ├── chat/
+│               ├── gamification/
+│               ├── feedback/
+│               ├── social/
+│               ├── notifications/
+│               └── admin/
+```
+
+---
+
+## ENTITĂȚI TYPEORM COMPLETE
+
+### `users.entity.ts`
+```typescript
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn,
+         OneToOne, OneToMany, ManyToMany, JoinTable } from 'typeorm';
+
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'enum', enum: ['admin', 'organizer', 'player'], default: 'player' })
+  role: 'admin' | 'organizer' | 'player';
+
+  @Column()
+  firstName: string;
+
+  @Column()
+  lastName: string;
+
+  @Column({ unique: true })
+  email: string;
+
+  @Column()
+  passwordHash: string;
+
+  @Column({ nullable: true, type: 'text' })
+  address: string; // Bio + zona din Oradea
+
+  @Column({ nullable: true })
+  avatarUrl: string;
+
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: 100 })
+  reliabilityScore: number; // 0–100
+
+  @Column({ default: 0 })
+  noShowCount: number;
+
+  @Column({ default: 0 })
+  gamesPlayed: number;
+
+  @Column({ default: true })
+  isActive: boolean;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  // Relations
+  @OneToOne('SkillMatrix', 'user', { cascade: true, eager: true })
+  skillMatrix: any;
+
+  @OneToMany('Registration', 'user')
+  registrations: any[];
+
+  @OneToMany('Game', 'organizer')
+  organizedGames: any[];
+
+  @OneToMany('Gamification', 'user')
+  rewards: any[];
+
+  @ManyToMany('User', { nullable: true })
+  @JoinTable({
+    name: 'user_friends',
+    joinColumn: { name: 'user_id' },
+    inverseJoinColumn: { name: 'friend_id' },
+  })
+  friends: User[];
+}
+```
+
+### `skill-matrix.entity.ts`
+```typescript
+@Entity('skill_matrix')
+export class SkillMatrix {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @OneToOne('User', 'skillMatrix')
+  @JoinColumn()
+  user: any;
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  serve: number; // 1–10: Serviciu
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  receive: number; // 1–10: Preluare
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  set: number; // 1–10: Ridicare
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  attack: number; // 1–10: Atac
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  block: number; // 1–10: Blocaj
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 5 })
+  generalLevel: number; // medie ponderată: attack*0.25 + block*0.20 + serve*0.20 + receive*0.20 + set*0.15
+
+  @Column({ nullable: true, type: 'text' })
+  description: string; // generat de AI sau scris manual de jucător
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+}
+```
+
+### `game-type.entity.ts`
+```typescript
+@Entity('game_types')
+export class GameType {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'enum', enum: ['indoor', 'beach', 'mixed'] })
+  category: 'indoor' | 'beach' | 'mixed';
+
+  @Column()
+  name: string; // ex: "Meci Amatori", "Antrenament Pro"
+
+  @Column({ type: 'text', nullable: true })
+  description: string;
+
+  @Column()
+  surfaceType: string; // Tarkett, Nisip, Parchet, Iarbă
+
+  @Column({ type: 'decimal', precision: 8, scale: 2 })
+  basePricePerHour: number;
+
+  @Column({ default: 90 })
+  standardDuration: number; // minute
+
+  @Column({ nullable: true })
+  restrictions: string; // "Nivel minim Intermediar", "Doar încălțăminte curată"
+
+  @Column({ nullable: true })
+  photoUrl: string;
+
+  @Column({ default: true })
+  isActive: boolean;
+}
+```
+
+### `venue.entity.ts`
+```typescript
+@Entity('venues')
+export class Venue {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  name: string; // "Arena Antonio Alexe"
+
+  @Column({ default: 12 })
+  maxCapacity: number;
+
+  @Column({ default: true })
+  isOperational: boolean;
+
+  @Column({ nullable: true })
+  address: string;
+
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  latitude: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  longitude: number;
+
+  @Column({ type: 'text', nullable: true })
+  amenities: string; // JSON string: { shower: bool, parking: bool, lighting: bool, lockers: bool }
+
+  @Column({ type: 'simple-array', nullable: true })
+  photos: string[];
+
+  @Column({ type: 'decimal', precision: 3, scale: 1, default: 0 })
+  averageRating: number;
+
+  @Column({ default: 0 })
+  reviewCount: number;
+
+  @OneToMany('Slot', 'venue')
+  slots: any[];
+
+  @OneToMany('Game', 'venue')
+  games: any[];
+}
+```
+
+### `slot.entity.ts`
+```typescript
+@Entity('slots')
+export class Slot {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('GameType', { eager: true })
+  gameType: any;
+
+  @ManyToOne('Venue', { eager: true })
+  venue: any;
+
+  @Column({ type: 'enum', enum: ['free', 'occupied_hub', 'occupied_third'] })
+  status: 'free' | 'occupied_hub' | 'occupied_third';
+
+  @Column({ type: 'date' })
+  date: string; // YYYY-MM-DD
+
+  @Column({ type: 'time' })
+  startTime: string; // HH:MM
+
+  @Column({ type: 'time' })
+  endTime: string; // HH:MM
+}
+```
+
+### `game.entity.ts`
+```typescript
+@Entity('games')
+export class Game {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['open', 'almost_full', 'confirmed', 'finished', 'cancelled'],
+    default: 'open'
+  })
+  status: 'open' | 'almost_full' | 'confirmed' | 'finished' | 'cancelled';
+
+  @ManyToOne('User', { eager: true })
+  organizer: any;
+
+  @ManyToOne('Venue', { nullable: true, eager: true })
+  venue: any;
+
+  @ManyToMany('GameType')
+  @JoinTable({ name: 'game_game_types' })
+  gameTypes: any[];
+
+  @Column()
+  title: string;
+
+  @Column({ type: 'text', nullable: true })
+  description: string;
+
+  @Column({ default: 'public' })
+  type: 'public' | 'private';
+
+  @Column({ nullable: true, length: 6 })
+  accessCode: string; // cod 6 caractere alfanumeric pentru meciuri private
+
+  @Column()
+  totalSlots: number; // locuri maxime
+
+  @Column()
+  minPlayers: number; // minim pentru confirmare
+
+  @Column({ default: 0 })
+  occupiedSlots: number;
+
+  @Column({ type: 'decimal', precision: 8, scale: 2, default: 0 })
+  totalCost: number; // cost total sala
+
+  @Column({ type: 'decimal', precision: 8, scale: 2, default: 0 })
+  costPerPlayer: number; // calculat automat: totalCost / totalSlots
+
+  @Column({ nullable: true, type: 'text' })
+  specialNotes: string; // "Căutăm ridicător"
+
+  @Column({ type: 'timestamp' })
+  startDateTime: Date;
+
+  @Column({ default: 90 })
+  estimatedDuration: number; // minute
+
+  @Column({ default: false })
+  waitlistEnabled: boolean;
+
+  @Column({
+    type: 'enum',
+    enum: ['mixed', 'male_only', 'female_only'],
+    default: 'mixed'
+  })
+  genderPolicy: 'mixed' | 'male_only' | 'female_only';
+
+  @Column({ default: 120 })
+  lateCancelThresholdHours: number; // anulare tarzie dacă < X ore
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  // Relations
+  @OneToMany('Registration', 'game')
+  registrations: any[];
+
+  @OneToOne('TeamBalance', 'game')
+  teamBalance: any;
+
+  @OneToMany('ChatMessage', 'game')
+  messages: any[];
+}
+```
+
+### `registration.entity.ts`
+```typescript
+@Entity('registrations')
+export class Registration {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('Game', 'registrations')
+  game: any;
+
+  @ManyToOne('User', 'registrations', { eager: true })
+  user: any;
+
+  @Column({
+    type: 'enum',
+    enum: ['pending', 'confirmed', 'waitlist', 'cancelled'],
+    default: 'confirmed'
+  })
+  status: 'pending' | 'confirmed' | 'waitlist' | 'cancelled';
+
+  @Column({ default: 1 })
+  numberOfPlayers: number; // câți jucători adaugă (1 = doar el)
+
+  @Column({ type: 'simple-array', nullable: true })
+  additionalPlayerNames: string[]; // nume prieteni adăugați (fără cont)
+
+  @Column({ nullable: true })
+  preferredPosition: string; // Ridicător, Libero, Atacant, Universal
+
+  @Column({ default: false })
+  noShow: boolean; // marcat de organizator
+
+  @CreateDateColumn()
+  registeredAt: Date;
+}
+```
+
+### `team-balance.entity.ts`
+```typescript
+@Entity('team_balance')
+export class TeamBalance {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @OneToOne('Game', 'teamBalance')
+  @JoinColumn()
+  game: any;
+
+  @Column({ type: 'simple-array', nullable: true })
+  teamA: string[]; // array de user ID-uri
+
+  @Column({ type: 'simple-array', nullable: true })
+  teamB: string[]; // array de user ID-uri
+
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
+  powerScoreA: number;
+
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
+  powerScoreB: number;
+
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
+  balanceDelta: number; // |powerScoreA - powerScoreB|
+
+  @Column({ nullable: true, type: 'text' })
+  aiExplanation: string; // explicația Claude
+
+  @UpdateDateColumn()
+  generatedAt: Date;
+}
+```
+
+### `chat-message.entity.ts`
+```typescript
+@Entity('chat_messages')
+export class ChatMessage {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('Game', 'messages')
+  game: any;
+
+  @ManyToOne('User', { eager: true })
+  sender: any;
+
+  @Column({ type: 'text' })
+  content: string;
+
+  @Column({ type: 'enum', enum: ['normal', 'announcement'], default: 'normal' })
+  type: 'normal' | 'announcement';
+
+  @Column({ default: false })
+  isPinned: boolean;
+
+  @CreateDateColumn()
+  timestamp: Date;
+}
+```
+
+### `friendship.entity.ts`
+```typescript
+@Entity('friendships')
+export class Friendship {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('User', { eager: true })
+  requester: any;
+
+  @ManyToOne('User', { eager: true })
+  receiver: any;
+
+  @Column({ type: 'enum', enum: ['pending', 'accepted'], default: 'pending' })
+  status: 'pending' | 'accepted';
+
+  @CreateDateColumn()
+  connectedAt: Date;
+}
+```
+
+### `gamification.entity.ts`
+```typescript
+@Entity('gamification')
+export class Gamification {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('User', 'rewards')
+  user: any;
+
+  @Column()
+  badgeType: string; // "MVP", "Top Scorer", "Prezență Perfectă", "Veteran Hub", "Organizator Top"
+
+  @Column({ default: 0 })
+  xp: number;
+
+  @Column({ type: 'enum', enum: ['bronze', 'silver', 'gold'], default: 'bronze' })
+  tier: 'bronze' | 'silver' | 'gold';
+
+  @CreateDateColumn()
+  awardedAt: Date;
+}
+```
+
+### `feedback.entity.ts`
+```typescript
+@Entity('feedback')
+export class Feedback {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne('User', { eager: true })
+  reviewer: any;
+
+  @ManyToOne('User', { eager: true })
+  reviewee: any;
+
+  @ManyToOne('Game')
+  game: any;
+
+  @Column({ type: 'int' })
+  starRating: number; // 1–5
+
+  @Column({ type: 'text', nullable: true })
+  comment: string;
+
+  @Column({ default: false })
+  isMvpVote: boolean;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}
+```
+
+---
+
+## LOGICA DE BUSINESS — IMPLEMENTARE EXACTĂ
+
+### 1. Game Status Machine
+
+```
+open        → Acceptă înscrieri, locuri disponibile
+almost_full → Rămân ≤ 2 locuri libere (configurat global)
+confirmed   → S-a atins minPlayers. Jocul va avea loc sigur.
+finished    → Meci jucat. Se deblochează: MVP voting + reviews
+cancelled   → Organizator a anulat SAU nu s-a atins minimul cu 2h înainte de start
+```
+
+**Logica de tranziție automată** (implementată în `GamesService`):
+```typescript
+// Apelată după fiecare schimbare de occupiedSlots
+async updateGameStatus(game: Game): Promise<void> {
+  const freeSlots = game.totalSlots - game.occupiedSlots;
+  
+  if (freeSlots <= 0) {
+    game.status = 'almost_full'; // sau 'full' dacă adaugi status
+  } else if (freeSlots <= 2) {
+    game.status = 'almost_full';
+  } else if (game.occupiedSlots >= game.minPlayers) {
+    game.status = 'confirmed';
+  } else {
+    game.status = 'open';
+  }
+  
+  await this.gameRepository.save(game);
+  // Emit WebSocket: slots_updated
+}
+```
+
+**Cron job** pentru auto-cancel (BullMQ delayed job creat la creare joc):
+```typescript
+// La creare joc, adaugă job la: startDateTime - 2h
+// Job verifică: dacă occupiedSlots < minPlayers → cancel + notifică toți
+```
+
+### 2. Reliability Score
+
+```typescript
+// Calcul: se face în UsersService
+const SCORE_RULES = {
+  noShow: -15,
+  lateCancel: -5,  // < lateCancelThresholdHours ore înainte
+  attended: +1,
+};
+
+// Constrângeri:
+// - Scor nu scade sub 0
+// - Scor nu crește peste 100
+// - 3 no-show-uri → badge avertisment vizibil pe profil
+// - 5 no-show-uri → flag noShowBlocked = true (organizatorii pot verifica)
+```
+
+### 3. Reguli de Înscriere
+
+```typescript
+// În RegistrationsService.create():
+// 1. Verifică că jucătorul NU e deja înscris
+// 2. Verifică că nu există overlap cu alt joc confirmat al aceluiași user
+//    SELECT games WHERE status IN ('open','confirmed') AND user înscris
+//    IF overlap (startDateTime ± duration) → throw ConflictException
+// 3. Dacă game.type === 'private' → verifică că user a furnizat accessCode corect
+// 4. Dacă game.occupiedSlots >= game.totalSlots:
+//    - Dacă waitlistEnabled → crează registration cu status='waitlist'
+//    - Altfel → throw ForbiddenException
+// 5. registration.numberOfPlayers poate fi > 1 (multi-player logic)
+//    → game.occupiedSlots += registration.numberOfPlayers
+```
+
+### 4. AI Team Balancing — Claude API
+
+**Service: `team-balance.service.ts`**
+```typescript
+import Anthropic from '@anthropic-ai/sdk';
+
+async balanceTeams(gameId: string): Promise<TeamBalance> {
+  // 1. Fetch game + registrations + skill matrices
+  const game = await this.gameRepo.findOne({
+    where: { id: gameId },
+    relations: ['registrations', 'registrations.user', 'registrations.user.skillMatrix']
+  });
+
+  const confirmedPlayers = game.registrations
+    .filter(r => r.status === 'confirmed')
+    .map(r => ({
+      id: r.user.id,
+      name: `${r.user.firstName} ${r.user.lastName}`,
+      skills: {
+        serve: r.user.skillMatrix?.serve ?? 5,
+        receive: r.user.skillMatrix?.receive ?? 5,
+        set: r.user.skillMatrix?.set ?? 5,
+        attack: r.user.skillMatrix?.attack ?? 5,
+        block: r.user.skillMatrix?.block ?? 5,
+        generalLevel: r.user.skillMatrix?.generalLevel ?? 5,
+      }
+    }));
+
+  // 2. Apel Claude API
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  
+  const response = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1024,
+    messages: [{
+      role: 'user',
+      content: `You are a volleyball team balancer for the Volley Hub platform.
+
+Given these players with their skill ratings on a 1-10 scale:
+${JSON.stringify(confirmedPlayers, null, 2)}
+
+Divide them into exactly two balanced teams (Team A and Team B).
+Rules:
+- Teams should be as equal in total power as possible
+- Each team should have a mix of skill levels
+- Consider positional balance if possible
+- Total players: ${confirmedPlayers.length} (split as evenly as possible)
+
+Return ONLY valid JSON, no other text:
+{
+  "teamA": ["userId1", "userId2"],
+  "teamB": ["userId3", "userId4"],
+  "powerScoreA": 45.5,
+  "powerScoreB": 44.8,
+  "delta": 0.7,
+  "explanation": "Brief explanation of balancing logic in Romanian"
+}`
+    }]
+  });
+
+  // 3. Parse răspuns
+  const text = response.content[0].type === 'text' ? response.content[0].text : '';
+  const parsed = JSON.parse(text);
+
+  // 4. Salvează în TeamBalance entity
+  const balance = this.teamBalanceRepo.create({
+    game: { id: gameId },
+    teamA: parsed.teamA,
+    teamB: parsed.teamB,
+    powerScoreA: parsed.powerScoreA,
+    powerScoreB: parsed.powerScoreB,
+    balanceDelta: parsed.delta,
+    aiExplanation: parsed.explanation,
+  });
+  
+  return this.teamBalanceRepo.save(balance);
+}
+```
+
+### 5. Meciuri Private — Access Code
+
+```typescript
+// La creare joc cu type='private':
+function generateAccessCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // fără caractere ambigue
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+// Codul se afișează DOAR organizatorului în pagina de detalii
+// Alți useri văd doar: titlu + "🔒 Joc Privat" + input cod acces
+
+// Endpoint: POST /games/:id/verify-code
+// Body: { accessCode: string }
+// Răspuns: { valid: true } → frontend deblochează pagina completă
+```
+
+### 6. Multi-Player Registration
+
+```typescript
+// DTO pentru înscriere:
+class CreateRegistrationDto {
+  gameId: string;
+  numberOfPlayers: number;           // 1–4 (configurat: max 4 prieteni)
+  additionalPlayerNames: string[];   // ["Andrei Pop", "Maria Ion"]
+  preferredPosition?: string;
+  accessCode?: string;               // pentru meciuri private
+}
+
+// Logic: game.occupiedSlots += dto.numberOfPlayers
+// Validare: (game.occupiedSlots + dto.numberOfPlayers) <= game.totalSlots
+```
+
+---
+
+## API ROUTES COMPLETE
+
+```
+# AUTH
+POST   /api/auth/register           Body: { firstName, lastName, email, password }
+POST   /api/auth/login              Body: { email, password } → { accessToken, refreshToken, user }
+POST   /api/auth/refresh            Body: { refreshToken }
+POST   /api/auth/logout
+POST   /api/auth/google             OAuth callback
+POST   /api/auth/forgot-password    Body: { email }
+POST   /api/auth/reset-password     Body: { token, newPassword }
+
+# USERS
+GET    /api/users                   Query: search, role, city (Admin only)
+GET    /api/users/:id               Profil public
+PATCH  /api/users/:id               Guard: owner sau admin
+DELETE /api/users/:id               Guard: owner sau admin (GDPR)
+POST   /api/users/:id/avatar        Multipart upload → Cloudinary
+
+# SKILL MATRIX
+GET    /api/users/:id/skill-matrix
+PUT    /api/users/:id/skill-matrix  Body: { serve, receive, set, attack, block, description }
+POST   /api/users/:id/skill-matrix/generate-description  → Claude API generează descrierea
+
+# FRIENDS
+GET    /api/users/:id/friends       Lista prieteni acceptați
+GET    /api/users/:id/friend-requests  Lista cereri pending
+POST   /api/friendships             Body: { receiverId } → trimite cerere
+PATCH  /api/friendships/:id         Body: { status: 'accepted'|'rejected' }
+DELETE /api/friendships/:id
+
+# GAME TYPES (Catalog)
+GET    /api/game-types              Query: category, isActive
+POST   /api/game-types              Admin only
+PATCH  /api/game-types/:id          Admin only
+DELETE /api/game-types/:id          Admin only
+
+# VENUES (Baze Sportive)
+GET    /api/venues                  Query: isOperational, city
+POST   /api/venues                  Admin only
+GET    /api/venues/:id
+PATCH  /api/venues/:id              Admin only
+
+# SLOTS
+GET    /api/slots                   Query: venueId, date, status
+POST   /api/slots                   Admin/Organizer
+PATCH  /api/slots/:id
+
+# GAMES
+GET    /api/games                   Query: status, venueId, date, level, type, organizerId, lat, lng, radius
+POST   /api/games                   Auth required → creare meci
+GET    /api/games/:id               Public (meciuri publice) | Auth (meciuri private neconfirmate)
+PATCH  /api/games/:id               Guard: organizer
+DELETE /api/games/:id               Guard: organizer sau admin
+
+POST   /api/games/:id/cancel        Body: { reason }
+POST   /api/games/:id/finish        Guard: organizer
+POST   /api/games/:id/verify-code   Body: { accessCode } → { valid: bool }
+POST   /api/games/:id/balance-teams Guard: organizer, game must be confirmed
+GET    /api/games/:id/team-balance
+GET    /api/games/:id/registrations
+
+# REGISTRATIONS
+POST   /api/registrations           Body: CreateRegistrationDto
+DELETE /api/registrations/:id       Dezinscriere (cu logica de late cancel)
+PATCH  /api/registrations/:id/no-show  Guard: organizer
+PATCH  /api/registrations/:id/promote  Guard: organizer (din waitlist)
+
+# CHAT
+GET    /api/games/:id/chat          Ultimele 100 mesaje
+POST   /api/games/:id/chat          REST fallback (principal: WebSocket)
+PATCH  /api/chat/:messageId/pin     Guard: organizer
+
+# FEEDBACK & MVP
+POST   /api/feedback                Body: { revieweeId, gameId, starRating, comment, isMvpVote }
+GET    /api/users/:id/feedback
+
+# GAMIFICATION
+GET    /api/users/:id/gamification
+GET    /api/users/:id/badges
+
+# NOTIFICATIONS
+GET    /api/notifications           Query: unread=true
+PATCH  /api/notifications/:id/read
+PATCH  /api/notifications/read-all
+
+# ADMIN
+GET    /api/admin/stats             { usersCount, gamesThisMonth, avgCompletionRate, topVenues }
+GET    /api/admin/users             Paginat, filtrabil
+PATCH  /api/admin/users/:id/block
+PATCH  /api/admin/users/:id/role
+GET    /api/admin/games             Toate meciurile
+POST   /api/admin/announcements     Notificare globală
+```
+
+---
+
+## WEBSOCKET EVENTS (Socket.io)
+
+```typescript
+// ===== CLIENT → SERVER =====
+
+// Chat
+'join_game'     payload: { gameId: string }
+'leave_game'    payload: { gameId: string }
+'send_message'  payload: { gameId: string, content: string, type: 'normal'|'announcement' }
+'pin_message'   payload: { messageId: string } // organizer only
+
+// Presence
+'user_online'   payload: { userId: string }
+
+// ===== SERVER → CLIENT =====
+
+// Chat
+'new_message'        payload: ChatMessage object
+'message_pinned'     payload: { messageId: string }
+
+// Game updates
+'slots_updated'      payload: { gameId: string, occupiedSlots: number, status: string }
+'game_cancelled'     payload: { gameId: string, reason: string }
+'game_confirmed'     payload: { gameId: string }
+'game_finished'      payload: { gameId: string }
+'teams_balanced'     payload: TeamBalance object
+
+// Notifications
+'notification'       payload: { type: string, title: string, body: string, data: any }
+'friend_request'     payload: { fromUser: User }
+```
+
+---
+
+## IMPLEMENTAREA PAGINILOR — DETALII COMPLETE
+
+### 1. HomePage (`/`)
+
+```
+Layout:
+- Full-bleed background: var(--c-black)
+- Padding top: 0 (header transparent pe hero)
+
+Secțiuni în ordine:
+1. HERO (100vh):
+   - Logo centrat: <img src="/logo.png" width="120" />
+   - Titlu: "VOLLEY HUB" — Bebas Neue, 64px, alb, letter-spacing: 4px
+   - Subtitle: "Jocuri de volei în Oradea" — DM Sans 20px, gray-300
+   - Două butoane: "GĂSEȘTE UN JOC" (primary) | "CREEAZĂ JOC" (secondary)
+   - Scroll indicator: linie verticală animată
+
+2. CUM FUNCȚIONEAZĂ (padding: 80px 0):
+   - Titlu secțiune: "CUM FUNCȚIONEAZĂ" Bebas Neue 40px
+   - 3 pași în grid:
+     01 GĂSEȘTE — Caută jocuri pe hartă sau în listă
+     02 ÎNSCRIE-TE — Click și ești în joc, simplu
+     03 JOACĂ — Vine ziua meciului, distrează-te
+   - Numerele: Bebas Neue 64px, gray-700 (decorativ)
+
+3. JOCURI DISPONIBILE (padding: 64px 0):
+   - Titlu: "JOCURI ÎN CURÂND" Bebas Neue 40px
+   - Grid 3 coloane (desktop) / 1 coloană (mobile): ultimele 6 jocuri deschise
+   - Buton "VEZI TOATE →" → /jocuri
+
+4. FOOTER:
+   - Background: gray-900
+   - Logo mic + "© 2025 Volley Hub Oradea"
+   - Link-uri: Despre | Contact | Reguli comunitate
+```
+
+### 2. GamesListPage (`/jocuri`)
+
+```
+Layout: sidebar filtre stânga (260px) + grid cards dreapta
+
+FILTRE (sidebar):
+- Data: date picker (azi / mâine / săptămâna aceasta / custom)
+- Format: checkbox-uri (Beach 2x2, 3x3, Sală 6x6, Mixt)
+- Nivel: checkbox-uri (Toți, Intermediar+, Avansat, Competitiv)
+- Preț: toggle (Gratuit / Platit)
+- Locuri: toggle "Doar cu locuri disponibile"
+- Locație: select cartier/zonă Oradea
+- Sex: Mixed / Doar bărbați / Doar femei
+
+GAME CARD (GameCard.jsx):
+┌─────────────────────────────┐
+│ [STATUS BADGE]    [FORMAT]  │
+│                             │
+│ TITLU MECI (Bebas 20px)    │
+│ Locație · Data · Ora       │
+│                             │
+│ [●●●●●●○○○○] 6/10 locuri  │
+│                             │
+│ [Nivel: Intermediar]  [0RON]│
+│           [DETALII →]       │
+└─────────────────────────────┘
+
+- Status badge: pill mic, outline, text Bebas Neue
+- Bara locuri: linie albă pentru ocupate, gray pentru libere
+- Hover pe card: border devine gray-400
+- Click → /jocuri/:id
+```
+
+### 3. GameDetailPage (`/jocuri/:id`)
+
+```
+GATE PRIVAT (dacă game.type === 'private' și user nu a verificat codul):
+┌──────────────────────────────┐
+│  🔒                          │
+│  JOC PRIVAT                  │
+│  Introdu codul de acces:     │
+│  [_ _ _ _ _ _]               │
+│  [VERIFICĂ COD]              │
+└──────────────────────────────┘
+
+PAGINA COMPLETĂ (după verificare sau joc public):
+
+1. HEADER JOC:
+   - Status badge mare
+   - Titlu: Bebas Neue 40px
+   - Subtitlu: format + data + ora
+   - Dacă organizator: buton "EDITEAZĂ" + "ANULEAZĂ"
+
+2. INFO GRID (2 coloane):
+   Stânga:
+   - 📍 Locație (click → Google Maps)
+   - 📅 Data și ora
+   - ⏱️ Durată estimată
+   - 👥 Format joc
+   - 🏐 Nivel acceptat
+   - 💰 Cost per jucător (sau "GRATUIT")
+   - 🚻 Sex acceptat
+   
+   Dreapta:
+   - Harta Google Maps 300px înălțime cu pin locație
+   - Buton "DESCHIDE ÎN MAPS"
+
+3. LOCURI DISPONIBILE:
+   - "X / Y LOCURI" — Bebas Neue mare
+   - Bara vizuală: pătrate albe (ocupate) + outline (libere)
+   - Dacă organizator: buton "GENEREAZĂ ECHIPE AI" (doar când status=confirmed)
+   
+4. JUCĂTORI ÎNSCRIȘI:
+   - Grid avatar-uri cu nume + nivel
+   - Fiecare card: avatar cerc + Nume Prenume + bară nivel
+   - Dacă organizator: buton X lângă fiecare jucător
+   - La hover: pop-up mini cu skill matrix
+
+5. ECHIPE (dacă teamBalance există):
+   ┌───────────────┬───────────────┐
+   │   ECHIPA A    │   ECHIPA B    │
+   │  Power: 46.2  │  Power: 45.8  │
+   │               │               │
+   │ [avatar] Ion  │ [avatar] Maria│
+   │ [avatar] Alex │ [avatar] Popa │
+   └───────────────┴───────────────┘
+   - Diferență: "Δ 0.4 — Echipe echilibrate"
+   - Explicația AI în italic, gray-300
+
+6. BUTON PRINCIPAL:
+   - Dacă neinscris + locuri disponibile: "ÎNSCRIE-TE" — primary mare, full-width
+   - Modal la click:
+     - Câți jucători? (1, 2, 3, 4)
+     - Dacă > 1: câmpuri pentru nume prieteni
+     - Poziție preferată: select
+     - Confirm buton
+   - Dacă înscris: "DEZÎNSCRIE-TE" — secondary, cu confirmare
+   - Dacă full + waitlist activ: "INTRĂ PE LISTA DE AȘTEPTARE"
+
+7. CHAT JOC:
+   - Titlu: "CHAT MECI" Bebas Neue
+   - Mesajele pinned (announcements) la top, fundal gray-800
+   - Feed mesaje: avatare mici + nume + text + timestamp
+   - Input: "Scrie un mesaj..." + buton trimite
+   - WebSocket real-time
+   
+8. DACĂ ORGANIZATOR — PANOU CONTROL:
+   - Secțiune colapsabilă "ADMINISTRARE"
+   - Afișează codul de acces (dacă joc privat)
+   - Buton: "MARCHEAZĂ PREZENȚA" → modal cu lista jucătorilor + checkbox no-show
+   - Buton: "FINALIZEAZĂ MECIUL"
+   - Buton: "ANULEAZĂ" cu câmp motiv
+```
+
+### 4. CreateGamePage (`/creare-joc`)
+
+```
+WIZARD 3 PAȘI:
+
+Header: "1 ——— 2 ——— 3" Bebas Neue, pasul curent alb, celelalte gray-500
+Progres: linie albă care crește
+
+PAS 1 — DETALII:
+- Titlu joc* (Input, placeholder: "ex: Meci relaxat duminică dimineața")
+- Descriere (Textarea, opțional)
+- Format joc* (Select sau card-uri vizuale):
+  □ Beach 2x2  □ Beach 3x3  □ Beach 4x4
+  □ Sală 6x6   □ Sală Mixt  □ Custom
+- Data* (date picker)
+- Ora start* (time picker, 30min increments)
+- Durată estimată (Select: 90min / 120min / 150min / 180min)
+- Nivel acceptat (Select: Toți / Intermediar+ / Avansat / Competitiv)
+- Cost per jucător (Input number, 0 = gratuit, afișează "GRATUIT" dacă 0)
+- Note speciale (Textarea: "Căutăm ridicător", "Fără experiență necesară")
+- NEXT →
+
+PAS 2 — LOCAȚIE:
+- Selector: "Din lista de terenuri" / "Adaugă manual pe hartă"
+  
+  Dacă din listă: 
+  - Grid carduri venue-uri cu foto + nume + adresă + rating
+  - Selectat = border alb, altele border gray
+  
+  Dacă manual:
+  - Google Maps full-width 400px
+  - Click pe hartă → pin + captură coordonate
+  - Input adresă cu autocomplete Google Places
+  
+- BACK ← | NEXT →
+
+PAS 3 — SETĂRI AVANSATE:
+- Locuri maxime* (Input number, 4–24)
+- Minim jucători* (Input number, trebuie < maxime)
+- Sex acceptat (Radio: Mixt / Doar bărbați / Doar femei)
+- Joc public/privat (Toggle)
+  → Dacă privat: se generează automat codul și se afișează: "COD ACCES: X7K2MN"
+- Activează lista de așteptare (Toggle)
+- Ore minim anulare tardivă (Select: 1h / 2h / 4h / 6h / 12h / 24h)
+- BACK ← | CREEAZĂ MECIUL ✓
+
+CONFIRMARE:
+- Animație scurtă: cerc alb → bifă
+- "MECIUL A FOST CREAT!"
+- "CODUL DE ACCES: X7K2MN" (dacă privat, în box special)
+- [VEZI MECIUL] | [CREEAZĂ ALT MECI]
+```
+
+### 5. PlayerProfilePage (`/profil/:id`)
+
+```
+1. HEADER PROFIL:
+   - Avatar mare (96px cerc, border alb 2px)
+   - Buton upload foto (dacă e propriul profil)
+   - PRENUME NUME — Bebas Neue 40px
+   - Rol: badge mic (JUCĂTOR / ORGANIZATOR)
+   - Zona: "Oradea · Centru"
+   - Bio/Adresă (text muted, max 2 rânduri)
+   
+   Dacă nu e propriul profil:
+   - [ADAUGĂ PRIETEN] sau [CERERE TRIMISĂ] sau [PRIETENI ✓]
+
+2. RELIABILITY SCORE:
+   ┌─────────────────────────────┐
+   │  SCOR ÎNCREDERE             │
+   │  87 / 100                   │  ← Bebas Neue 64px
+   │  ████████████░░░░  87%      │
+   │  23 jocuri · 2 absențe      │
+   └─────────────────────────────┘
+
+3. SKILL MATRIX:
+   - Titlu: "ABILITĂȚI" Bebas Neue 28px
+   - 5 bare: SERVICIU / PRELUARE / RIDICARE / ATAC / BLOCAJ
+   - Fiecare: label stânga + bară albă + număr dreapta (X/10)
+   - NIVEL GENERAL: număr mare Bebas Neue + bară
+   - Buton "EDITEAZĂ ABILITĂȚILE" (dacă e propriul profil)
+   - Descriere: text italic gray-300 (generat AI sau scris manual)
+   - Buton "GENEREAZĂ DESCRIERE AI" → Claude generează din skill-uri
+
+4. BADGE-URI:
+   - Grid de badge-uri outline pill
+   - ex: [MVP] [VETERAN HUB] [PREZENȚĂ PERFECTĂ]
+
+5. STATISTICI:
+   - 4 carduri mici: Jocuri jucate | Organizate | MVP-uri | % Prezență
+
+6. JOCURI VIITOARE (dacă e propriul profil):
+   - Listă compactă a jocurilor la care e înscris
+
+7. ISTORICUL JOCURILOR:
+   - Tabel: Data | Meci | Rol | Status
+   - Paginat, max 10 pe pagină
+
+8. RECENZII PRIMITE:
+   - Card fiecare: avatar reviewer + stele + comentariu + data
+```
+
+---
+
+## RESPONSE FORMAT UNIFORM (Backend)
+
+Toate endpoint-urile returnează:
+```typescript
+// Success
+{
+  success: true,
+  data: T,
+  message?: string
+}
+
+// Error
+{
+  success: false,
+  error: {
+    code: string,    // ex: "GAME_FULL", "OVERLAP_CONFLICT", "INVALID_CODE"
+    message: string, // mesaj human-readable în română
+    details?: any
+  }
+}
+```
+
+Implementat via `ResponseInterceptor` în NestJS.
+
+---
+
+## ENVIRONMENT VARIABLES (`.env.example`)
+
+```bash
+# App
+NODE_ENV=development
+PORT=3001
+FRONTEND_URL=http://localhost:5173
+
+# Database
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=volleyhub
+DB_USER=postgres
+DB_PASS=postgres
+
+# JWT
+JWT_SECRET=schimba-asta-cu-ceva-random-lung
+JWT_REFRESH_SECRET=alt-secret-random-lung
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Google OAuth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_CALLBACK_URL=http://localhost:3001/api/auth/google/callback
+
+# Anthropic AI (team balancing + profile descriptions)
+ANTHROPIC_API_KEY=
+
+# Google Maps
+GOOGLE_MAPS_API_KEY=
+
+# Firebase (push notifications)
+FIREBASE_PROJECT_ID=
+FIREBASE_PRIVATE_KEY=
+FIREBASE_CLIENT_EMAIL=
+
+# Cloudinary (file storage)
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+# SendGrid (email)
+SENDGRID_API_KEY=
+SENDGRID_FROM_EMAIL=noreply@volleyhub.ro
+SENDGRID_FROM_NAME=Volley Hub
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+```
+
+---
+
+## DOCKER COMPOSE (`docker-compose.yml`)
+
+```yaml
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: volleyhub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
+```
+
+---
+
+## BUILD ORDER — URMEAZĂ EXACT ACEASTĂ ORDINE
+
+### FAZA 1 — FUNDAȚIE (Backend)
+```
+1.1  Setup NestJS proiect cu nest new backend
+1.2  Configurare TypeORM + PostgreSQL connection
+1.3  Creare toate entitățile (12 entități din secțiunea ENTITĂȚI)
+1.4  Generare și rulare migrații inițiale
+1.5  Configurare ResponseInterceptor (format uniform { success, data, error })
+1.6  Configurare JwtGuard + RolesGuard + CurrentUser decorator
+1.7  Configurare Swagger la /api/docs
+```
+
+### FAZA 2 — AUTH
+```
+2.1  AuthModule: register (hash parolă cu bcrypt), login, JWT pair
+2.2  Refresh token logic
+2.3  Google OAuth (Passport strategy)
+2.4  Forgot password + reset via SendGrid email
+```
+
+### FAZA 3 — USERS + SKILLS
+```
+3.1  UsersModule: CRUD profil, upload avatar Cloudinary
+3.2  SkillMatrixModule: CRUD skill-uri + calcul generalLevel
+3.3  Endpoint: POST /users/:id/skill-matrix/generate-description (Claude API)
+     → Claude primește skill-urile și generează o descriere de 2-3 fraze în română
+3.4  Reliability score recalcul după no-show/prezență
+```
+
+### FAZA 4 — VENUES + GAME TYPES
+```
+4.1  VenuesModule: CRUD + geocoding cu Google Maps API
+4.2  GameTypesModule: CRUD catalog tipuri jocuri
+4.3  SlotsModule: management sloturi disponibile
+```
+
+### FAZA 5 — GAMES (core)
+```
+5.1  GamesModule: CRUD complet
+5.2  Status machine automată (funcția updateGameStatus)
+5.3  Generare accessCode pentru meciuri private
+5.4  Endpoint verify-code
+5.5  Cron job auto-cancel via BullMQ (job creat la fiecare joc nou)
+5.6  Filtrare avansată: status, venue, date, level, type, geolocation
+```
+
+### FAZA 6 — REGISTRATIONS
+```
+6.1  RegistrationsModule: creare cu validări (overlap, capacity, code)
+6.2  Logic multi-player (numberOfPlayers + additionalPlayerNames)
+6.3  Waitlist logic + promovare automată la eliberare loc
+6.4  Dezinscriere cu detectare late cancel + penalizare reliability score
+6.5  No-show marking de organizator
+```
+
+### FAZA 7 — AI FEATURES
+```
+7.1  TeamBalanceModule: serviciu Claude API pentru echilibrare echipe
+7.2  Endpoint generate-description în SkillMatrixService
+7.3  Logică eroare graceful (fallback la balancing simplu dacă Claude unavailable)
+```
+
+### FAZA 8 — REAL-TIME
+```
+8.1  ChatModule cu Socket.io
+8.2  WebSocket gateway cu room management (join/leave game)
+8.3  Live slots_updated emit după fiecare schimbare ocupiedSlots
+8.4  Notificări WebSocket pentru game events
+```
+
+### FAZA 9 — SOCIAL + GAMIFICATION
+```
+9.1  FriendshipsModule: cereri + acceptare
+9.2  FeedbackModule: reviews + MVP vote
+9.3  GamificationModule: XP + badges (trigger automat din alte servicii)
+9.4  NotificationsModule: FCM push + email templates SendGrid
+```
+
+### FAZA 10 — FRONTEND (după ce backend-ul merge)
+```
+10.1  Setup Vite + React + Zustand + TanStack Query + React Router
+10.2  globals.css cu TOATĂ paleta (CSS variables din design system)
+10.3  Importuri Google Fonts în index.html
+10.4  Componente UI de bază (Button, Input, Card, Badge, Avatar, Modal)
+10.5  Layout: Header + BottomNav + PageWrapper
+10.6  api.js: Axios instance + interceptori (JWT attach + refresh automat)
+10.7  authStore.js + login/register pages
+10.8  HomePage
+10.9  GamesListPage cu filtre
+10.10 GameDetailPage (inclusiv gate cod privat + modal înscriere + chat)
+10.11 CreateGamePage (wizard 3 pași)
+10.12 PlayerProfilePage (skill matrix + edit + generate AI description)
+10.13 MyGamesPage
+10.14 GamesMapPage (Google Maps)
+10.15 Notificări + Settings
+10.16 Admin panel
+```
+
+### FAZA 11 — PWA + POLISH
+```
+11.1  manifest.json + Service Worker
+11.2  Offline mode: cache jocuri înscrise în IndexedDB
+11.3  Optimizări performance: lazy loading pages, image optimization
+11.4  Testing pe mobile Chrome + Safari iOS
+```
+
+---
+
+## CODE QUALITY — REGULI STRICTE
+
+```
+BACKEND:
+- Fiecare modul NestJS: module.ts, controller.ts, service.ts, dto/, entities/
+- Fiecare DTO: class-validator + class-transformer decoratori pe TOATE câmpurile
+- Fiecare metodă de service: JSDoc comentariu (ce face, params, return)
+- NICIUN `any` în TypeScript — definește interfețe pentru tot
+- Error handling: try/catch în servicii, throw NestJS exceptions (NotFoundException etc.)
+- Logging: NestJS Logger în fiecare serviciu
+
+FRONTEND:
+- Fiecare fișier component: MAX 150 linii — extrage sub-componente dacă e mai mare
+- CSS Modules pentru stiluri componente (nu inline styles, nu classes hardcodate)
+- TanStack Query pentru ORICE date de la server (nu useEffect + fetch direct)
+- Zustand DOAR pentru state global (auth, UI state, notificări)
+- Erori API: afișate ca toast-uri, nu console.log
+- Loading states: Spinner sau skeleton pe orice date async
+- Toate textele UI: în ROMÂNĂ
+```
+
+---
+
+## SEED DATA — DATE INIȚIALE
+
+La pornire, populează baza de date cu:
+
+```typescript
+// Venues (Terenuri reale Oradea)
+const venues = [
+  { name: 'Arena Antonio Alexe', address: 'Str. Primăriei 1, Oradea', lat: 47.0722, lng: 21.9217 },
+  { name: 'Sala de Sport Crinul', address: 'Str. Crinului 12, Oradea', lat: 47.0683, lng: 21.9401 },
+  { name: 'Teren Beach Parcul Ioșia', address: 'Parcul Ioșia, Oradea', lat: 47.0489, lng: 21.9312 },
+  { name: 'Complex Sportiv Tineretului', address: 'Calea Clujului 44, Oradea', lat: 47.0612, lng: 21.9389 },
+];
+
+// Game Types
+const gameTypes = [
+  { name: 'Meci Amatori', category: 'indoor', surface: 'Parchet', price: 15, duration: 90 },
+  { name: 'Antrenament Liber', category: 'indoor', surface: 'Tarkett', price: 10, duration: 60 },
+  { name: 'Beach Volley Casual', category: 'beach', surface: 'Nisip', price: 0, duration: 120 },
+  { name: 'Meci Competitiv', category: 'indoor', surface: 'Parchet', price: 20, duration: 120 },
+];
+
+// Admin user
+{ email: 'admin@volleyhub.ro', password: 'Admin2025!', role: 'admin', firstName: 'Admin', lastName: 'Hub' }
+```
+
+---
+
+## NOTES FINALE
+
+- **Limba UI**: Romanian pe tot (texte, placeholder-uri, mesaje eroare, notificări)
+- **Logo**: utilizatorul furnizează `logo.png` — placeholder alb cerc cu text "VH" până atunci
+- **Oraș**: Oradea (hardcodat ca default în filtre și seed data)
+- **Model AI**: `claude-sonnet-4-20250514` — nu schimba modelul
+- **Charset**: UTF-8 everywhere, suport diacritice române (ă, î, â, ș, ț)
+- **Timezone**: Europe/Bucharest pentru toate timestamp-urile
+- **Mobile first**: toate paginile design pe 375px width mai întâi, apoi desktop
+- **Swagger**: disponibil la `/api/docs` în development
+
+---
+
+*Volley Hub v1.0 — Oradea Community Volleyball Platform*
+*Document generat: Martie 2026*
